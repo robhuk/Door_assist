@@ -154,3 +154,9 @@ Version 36 update: Added a dedicated CrossCountry-inspired XC DoorCode home-scre
 
 
 Version 37 update: Replaced the home-screen icon with a DoorCode-only design. Removed the CrossCountry wordmark/logo from the top. All icon assets (192px, 512px and Apple touch icon) are stored directly in the app root folder alongside index.html and manifest.webmanifest.
+
+
+Version 38 update: Fixed clipboard formatting so line breaks are actual newline characters rather than visible literal \\n text. Copied locations now paste as clean, readable plain text with the location heading first and a divider between locations.
+
+
+Version 39 update: Reworked clipboard output to a readable plain-text table per location, with Door, Code and Note columns. Newline characters are generated directly at runtime (rather than embedded slash-n text), and location sections remain separated by a horizontal divider. Individual code selection and six-asterisk censoring are retained.

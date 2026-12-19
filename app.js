@@ -110,21 +110,40 @@ function requestDoorExport(kind,locationId=null){
 }
 function copySelectedDoorDetails(selected,notes,locationId=null){
  const targets=locationId?locations.filter(l=>l.id===locationId):locations;
+ const newline=String.fromCharCode(10);
  const blocks=[];
  targets.forEach(loc=>{
-  const lines=[];
+  const rows=[];
   (loc.doors||[]).forEach((door,i)=>{
-   const key=doorExportKey(loc,door,i),choice=selected[key];if(!choice?.include)return;
-   lines.push(`${door.name||`Door ${i+1}`}: ${choice.censor&&door.code?'******':(door.code||'—')}`);
-   if(door.note&&notes.doors[key])lines.push(`Note: ${door.note}`);
+   const key=doorExportKey(loc,door,i),choice=selected[key];
+   if(!choice?.include)return;
+   rows.push([
+    door.name||`Door ${i+1}`,
+    choice.censor&&door.code?'******':(door.code||'—'),
+    door.note&&notes.doors[key]?door.note:''
+   ]);
   });
-  if(loc.notes&&notes.locations[loc.id])lines.push(`Additional notes: ${loc.notes}`);
-  if(lines.length)blocks.push(`${loc.name}\\n${lines.join('\\n')}`);
+  if(!rows.length)return;
+  const lines=[
+   loc.name,
+   'Door | Code | Note',
+   '------------------------------',
+   ...rows.map(row=>row.filter((value,index)=>index<2||value).join(' | '))
+  ];
+  if(loc.notes&&notes.locations[loc.id]){
+   lines.push('Additional notes: '+loc.notes);
+  }
+  blocks.push(lines.join(newline));
  });
  if(!blocks.length){toast('Select at least one door code to copy');return}
- const text=blocks.join('\\n\\n————————\\n\\n');
- if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Selected door details copied')).catch(()=>{prompt('Copy the selected door details:',text)});
- else prompt('Copy the selected door details:',text);
+ const text=blocks.join(newline+newline+'————————'+newline+newline);
+ if(navigator.clipboard?.writeText){
+  navigator.clipboard.writeText(text)
+   .then(()=>toast('Selected door details copied as a readable table'))
+   .catch(()=>{prompt('Copy the selected door details:',text)});
+ }else{
+  prompt('Copy the selected door details:',text);
+ }
 }
 $('confirmDoorExport').onclick=()=>{
  if(!pendingDoorExport)return;
