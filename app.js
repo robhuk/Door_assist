@@ -97,15 +97,15 @@ function requestDoorExport(kind,locationId=null){
   doors.forEach((door,i)=>{
    const key=doorExportKey(loc,door,i),row=document.createElement('div');row.className='export-door-choice';
    const controls=document.createElement('div');controls.className='export-door-controls';
-   const include=document.createElement('label'),inc=document.createElement('input');inc.type='checkbox';inc.checked=true;inc.dataset.exportInclude=key;include.append(inc,document.createTextNode(`Copy this code: ${door.name||`Door ${i+1}`}`));
-   const censor=document.createElement('label'),red=document.createElement('input');red.type='checkbox';red.dataset.exportCensor=key;red.disabled=!door.code;censor.append(red,document.createTextNode('Censor this code'));
+   const include=document.createElement('label'),inc=document.createElement('input');inc.type='checkbox';inc.checked=true;inc.dataset.exportInclude=key;include.append(inc,document.createTextNode(`Include code — ${door.name||`Door ${i+1}`}${door.code?`: ${door.code}`:''}`));
+   const censor=document.createElement('label'),red=document.createElement('input');red.type='checkbox';red.dataset.exportCensor=key;red.disabled=!door.code;censor.append(red,document.createTextNode('Censor code (******)'));
    controls.append(include,censor);
    if(door.note){const noteLabel=document.createElement('label');noteLabel.className='export-note-choice';const noteInput=document.createElement('input');noteInput.type='checkbox';noteInput.checked=true;noteInput.dataset.exportDoorNote=key;noteLabel.append(noteInput,document.createTextNode('Include door notes'));controls.appendChild(noteLabel)}
    row.appendChild(controls);host.appendChild(row);
    inc.addEventListener('change',()=>{red.disabled=!inc.checked||!door.code;if(!inc.checked)red.checked=false});
   });
  });
- $('exportSelectionTitle').textContent=kind==='jpeg'?'Choose doors for JPEG':kind==='pdf'?'Choose doors for PDF':'Choose codes to copy';
+ $('exportSelectionTitle').textContent=kind==='jpeg'?'Choose doors for JPEG':kind==='pdf'?'Choose doors for PDF':'Select codes to copy';
  openModal('exportSelectionModal');
 }
 function copySelectedDoorDetails(selected,notes,locationId=null){
@@ -126,7 +126,7 @@ function copySelectedDoorDetails(selected,notes,locationId=null){
  if(rows.length===1){toast('Select at least one door code to copy');return}
  // Tab-separated values paste as a simple table in Notes, email, and spreadsheets.
  const clean=value=>String(value??'').replace(/[\\t\\r\\n]+/g,' ').trim();
- const text=rows.map(row=>row.map(clean).join('\\t')).join('\\n');
+ const text=rows.map(row=>row.map(clean).join('\t')).join('\n');
  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Selected codes copied as a table')).catch(()=>{prompt('Copy the selected door-code table:',text)});
  else prompt('Copy the selected door-code table:',text);
 }

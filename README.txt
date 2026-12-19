@@ -136,3 +136,6 @@ Version 30 update: Clipboard copying now produces a simple tab-separated table w
 
 
 Version 31 update: Censored codes in clipboard tables now display exactly six asterisks (******).
+
+
+Version 32 update: Clarified the clipboard selection screen so each individual door code is explicitly selectable, displays its door/code identifier, and can independently be marked for censoring. Censored codes copy as ******. Clipboard output uses real tab/newline delimiters for a clean pasted table.
