@@ -139,3 +139,12 @@ Version 31 update: Censored codes in clipboard tables now display exactly six as
 
 
 Version 32 update: Clarified the clipboard selection screen so each individual door code is explicitly selectable, displays its door/code identifier, and can independently be marked for censoring. Censored codes copy as ******. Clipboard output uses real tab/newline delimiters for a clean pasted table.
+
+
+Version 33 update: The location three-dot Copy action now opens the same individual door selection and censoring screen as the Settings clipboard export. Clipboard text is now human-readable plain text, with each door on its own line (for example, “Main Door: 1234”), optional “Note:” lines, and the location name at the end of each block.
+
+
+Version 34 update: Clipboard copy places each location name first, followed by its selected door codes and notes. Multiple locations are separated by a dedicated “————————” divider line.
+
+
+Version 35 update: Combined the separate Location and Rail station / CRS lookup inputs into one field. Users can enter any free-text location or search/select a station from the offline station directory; selecting a station stores its official name and CRS code. Existing saved location names and station metadata are retained when edited without changing the field.

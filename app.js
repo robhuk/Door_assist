@@ -34,8 +34,8 @@ if(favouritesOnly&&found.length===0&&!q){const e=document.createElement('div');e
 }
 function openModal(id){$(id).classList.remove('hidden');document.body.style.overflow='hidden'}function closeModal(id){$(id).classList.add('hidden');if(!document.querySelector('.modal:not(.hidden)'))document.body.style.overflow=''}
 function doorRow(name='',code='',note=''){const wrap=document.createElement('div');wrap.className='doorrow';wrap.innerHTML=`<div class="doorrowtop"><span>DOOR ENTRY</span><button type="button" class="remove-door">Remove</button></div><div class="doorrowfields"><input class="door-name" maxlength="80" placeholder="Door name (e.g. Main entrance)" value="${esc(name)}" required><input class="door-code codeentry" inputmode="none" autocomplete="off" placeholder="Door code" value="${esc(code)}" required></div><textarea class="door-note" rows="2" placeholder="Note for this door (optional)">${esc(note)}</textarea>`;wrap.querySelector('.remove-door').onclick=()=>{if($('doorFields').children.length===1){wrap.querySelectorAll('input,textarea').forEach(i=>i.value='')}else wrap.remove()};wrap.querySelector('.door-code').addEventListener('focus',e=>{e.target.blur();keypadTarget=e.target;keypadValue=e.target.value;showKeypad(wrap.querySelector('.door-name').value||'Door code')});$('doorFields').appendChild(wrap)}
-function startAdd(){editingId=null;$('locationForm').reset();$('stationLookup').value='';$('stationLookup').dataset.crs='';$('stationLookup').dataset.stationName='';$('stationSuggestions').classList.add('hidden');$('doorFields').innerHTML='';doorRow();$('modalTitle').textContent='Add location';$('deleteLocation').classList.add('hidden');openModal('editModal');setTimeout(()=>$('locationName').focus(),100)}
-function startEdit(id){const loc=locations.find(x=>x.id===id);if(!loc)return;editingId=id;$('locationForm').reset();$('locationName').value=loc.name;$('stationLookup').value=loc.stationName?(loc.stationName+' ('+loc.crs+')'):(loc.crs||'');$('stationLookup').dataset.crs=loc.crs||'';$('stationLookup').dataset.stationName=loc.stationName||'';$('stationSuggestions').classList.add('hidden');$('locationNotes').value=loc.notes||'';$('doorFields').innerHTML='';(loc.doors||[]).forEach(d=>doorRow(d.name,d.code,d.note||''));if(!loc.doors?.length)doorRow();$('modalTitle').textContent='Edit location';$('deleteLocation').classList.remove('hidden');openModal('editModal')}
+function startAdd(){editingId=null;$('locationForm').reset();$('locationName').dataset.crs='';$('locationName').dataset.stationName='';$('stationSuggestions').classList.add('hidden');$('doorFields').innerHTML='';doorRow();$('modalTitle').textContent='Add location';$('deleteLocation').classList.add('hidden');openModal('editModal');setTimeout(()=>$('locationName').focus(),100)}
+function startEdit(id){const loc=locations.find(x=>x.id===id);if(!loc)return;editingId=id;$('locationForm').reset();$('locationName').value=loc.name;$('locationName').dataset.crs=loc.crs||'';$('locationName').dataset.stationName=loc.stationName||'';$('stationSuggestions').classList.add('hidden');$('locationNotes').value=loc.notes||'';$('doorFields').innerHTML='';(loc.doors||[]).forEach(d=>doorRow(d.name,d.code,d.note||''));if(!loc.doors?.length)doorRow();$('modalTitle').textContent='Edit location';$('deleteLocation').classList.remove('hidden');openModal('editModal')}
 function showKeypad(label){$('keypadDoorName').textContent=label;$('keypadDisplay').textContent=keypadValue||' ';openModal('keypadModal')}
 function commitKeypad(){if(keypadTarget){keypadTarget.value=keypadValue;keypadTarget.dispatchEvent(new Event('input',{bubbles:true}))}closeModal('keypadModal');keypadTarget=null}
 $('useKeypadCode').onclick=commitKeypad;$('addBtn').onclick=startAdd;$('emptyAdd').onclick=startAdd;$('addDoor').onclick=()=>doorRow();$('search').addEventListener('input',render);$('sortOrder').addEventListener('change',render);$('favouritesFilter').onclick=()=>{$('favouritesFilter').classList.toggle('active');$('favouritesFilter').setAttribute('aria-pressed',String($('favouritesFilter').classList.contains('active')));render()};$('clearSearch').onclick=()=>{$('search').value='';render();$('search').focus()};$('settingsBtn').onclick=()=>openModal('settingsModal');
@@ -67,14 +67,14 @@ async function lookupStations(query){
   matches.forEach(({item})=>{
    const b=document.createElement('button');b.type='button';
    const n=document.createElement('span'),c=document.createElement('strong');n.textContent=item.name;c.textContent=item.code;b.append(n,c);
-   b.addEventListener('click',()=>{$('stationLookup').value=`${item.name} (${item.code})`;$('stationLookup').dataset.stationName=item.name;$('stationLookup').dataset.crs=item.code;box.classList.add('hidden')});
+   b.addEventListener('click',()=>{$('locationName').value=item.name;$('locationName').dataset.stationName=item.name;$('locationName').dataset.crs=item.code;box.classList.add('hidden')});
    box.appendChild(b);
   });
   if(!box.children.length)box.innerHTML='<div class="notes">No matching station found in the supplied directory.</div>';
  }catch(e){box.innerHTML='<div class="notes">Station directory could not be loaded. Check that stations.json is included in the app.</div>'}
 }
-$('stationLookup').addEventListener('input',()=>{
- const input=$('stationLookup'),value=input.value.trim(),code=value.toUpperCase();
+$('locationName').addEventListener('input',()=>{
+ const input=$('locationName'),value=input.value.trim(),code=value.toUpperCase();
  input.dataset.crs='';input.dataset.stationName='';clearTimeout(stationLookupTimer);
  if(/^[A-Z]{3}$/.test(code)){
    input.value=code;input.dataset.crs=code;input.dataset.stationName='';
@@ -110,25 +110,21 @@ function requestDoorExport(kind,locationId=null){
 }
 function copySelectedDoorDetails(selected,notes,locationId=null){
  const targets=locationId?locations.filter(l=>l.id===locationId):locations;
- const rows=[['Location','Door','Code','Door notes','Additional access notes']];
+ const blocks=[];
  targets.forEach(loc=>{
+  const lines=[];
   (loc.doors||[]).forEach((door,i)=>{
    const key=doorExportKey(loc,door,i),choice=selected[key];if(!choice?.include)return;
-   rows.push([
-    loc.name+(loc.crs?` (${loc.crs})`:''),
-    door.name||`Door ${i+1}`,
-    choice.censor&&door.code?'******':(door.code||'—'),
-    door.note&&notes.doors[key]?door.note:'',
-    loc.notes&&notes.locations[loc.id]?loc.notes:''
-   ]);
+   lines.push(`${door.name||`Door ${i+1}`}: ${choice.censor&&door.code?'******':(door.code||'—')}`);
+   if(door.note&&notes.doors[key])lines.push(`Note: ${door.note}`);
   });
+  if(loc.notes&&notes.locations[loc.id])lines.push(`Additional notes: ${loc.notes}`);
+  if(lines.length)blocks.push(`${loc.name}\\n${lines.join('\\n')}`);
  });
- if(rows.length===1){toast('Select at least one door code to copy');return}
- // Tab-separated values paste as a simple table in Notes, email, and spreadsheets.
- const clean=value=>String(value??'').replace(/[\\t\\r\\n]+/g,' ').trim();
- const text=rows.map(row=>row.map(clean).join('\t')).join('\n');
- if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Selected codes copied as a table')).catch(()=>{prompt('Copy the selected door-code table:',text)});
- else prompt('Copy the selected door-code table:',text);
+ if(!blocks.length){toast('Select at least one door code to copy');return}
+ const text=blocks.join('\\n\\n————————\\n\\n');
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Selected door details copied')).catch(()=>{prompt('Copy the selected door details:',text)});
+ else prompt('Copy the selected door details:',text);
 }
 $('confirmDoorExport').onclick=()=>{
  if(!pendingDoorExport)return;
@@ -236,9 +232,9 @@ document.querySelectorAll('.location-menu:not(.hidden)').forEach(menu=>{if(!menu
 const menuTrigger=e.target.closest('[data-menu]');if(menuTrigger){const panel=document.querySelector(`[data-menu-panel="${menuTrigger.dataset.menu}"]`);if(panel){const opening=panel.classList.contains('hidden');document.querySelectorAll('.location-menu').forEach(m=>m.classList.add('hidden'));panel.classList.toggle('hidden',!opening);menuTrigger.setAttribute('aria-expanded',String(opening))}return}
 const jpeg=e.target.closest('[data-export-jpeg]');if(jpeg){jpeg.closest('.location-menu')?.classList.add('hidden');requestDoorExport('jpeg',jpeg.dataset.exportJpeg);return}
 const del=e.target.closest('[data-delete]');if(del){const loc=locations.find(x=>x.id===del.dataset.delete);if(!loc)return;if(!confirm(`Delete "${loc.name}" and all its door codes?`))return;locations=locations.filter(x=>x.id!==loc.id);save();toast('Location deleted');return}
-const edit=e.target.closest('[data-edit]');if(edit){startEdit(edit.dataset.edit);return}const collapse=e.target.closest('[data-collapse]');if(collapse){const id=collapse.dataset.collapse;collapsedLocations.has(id)?collapsedLocations.delete(id):collapsedLocations.add(id);render();return}const fav=e.target.closest('[data-favourite]');if(fav){const loc=locations.find(x=>x.id===fav.dataset.favourite);if(loc){loc.favourite=!loc.favourite;save();toast(loc.favourite?'Added to favourites':'Removed from favourites')}return}const all=e.target.closest('[data-copy-all]');if(all){all.closest('.location-menu')?.classList.add('hidden');const loc=locations.find(x=>x.id===all.dataset.copyAll);if(!loc)return;const text=[loc.name,...(loc.doors||[]).flatMap((d,i)=>[`${d.name||`Door ${i+1}`}: ${d.code||'—'}`,...(d.note?[`  Door note: ${d.note}`]:[])]),...(loc.notes?[`Access notes: ${loc.notes}`]:[])].join('\\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('All location details copied')).catch(()=>toast('Copy unavailable'));else toast('Clipboard unavailable');return}});
+const edit=e.target.closest('[data-edit]');if(edit){startEdit(edit.dataset.edit);return}const collapse=e.target.closest('[data-collapse]');if(collapse){const id=collapse.dataset.collapse;collapsedLocations.has(id)?collapsedLocations.delete(id):collapsedLocations.add(id);render();return}const fav=e.target.closest('[data-favourite]');if(fav){const loc=locations.find(x=>x.id===fav.dataset.favourite);if(loc){loc.favourite=!loc.favourite;save();toast(loc.favourite?'Added to favourites':'Removed from favourites')}return}const all=e.target.closest('[data-copy-all]');if(all){all.closest('.location-menu')?.classList.add('hidden');requestDoorExport('clipboard',all.dataset.copyAll);return}});
 
-$('locationForm').addEventListener('submit',e=>{e.preventDefault();const name=$('locationName').value.trim();const doors=[...$('doorFields').querySelectorAll('.doorrow')].map(r=>({id:uid(),name:r.querySelector('.door-name').value.trim(),code:r.querySelector('.door-code').value.trim(),note:r.querySelector('.door-note').value.trim()})).filter(d=>d.name||d.code||d.note);if(!name){toast('Enter a location name');return}if(doors.some(d=>!d.name||!d.code)){toast('Complete or remove each door entry');return}const old=locations.find(x=>x.id===editingId);const item={id:editingId||uid(),name,stationName:$('stationLookup').dataset.stationName||'',crs:$('stationLookup').dataset.crs||'',doors,notes:$('locationNotes').value.trim(),favourite:!!old?.favourite,createdAt:old?.createdAt||stamp(),updatedAt:stamp()};if(old)locations=locations.map(x=>x.id===editingId?item:x);else locations.push(item);save();closeModal('editModal');toast(old?'Location updated':'Location added')});
+$('locationForm').addEventListener('submit',e=>{e.preventDefault();const name=$('locationName').value.trim();const doors=[...$('doorFields').querySelectorAll('.doorrow')].map(r=>({id:uid(),name:r.querySelector('.door-name').value.trim(),code:r.querySelector('.door-code').value.trim(),note:r.querySelector('.door-note').value.trim()})).filter(d=>d.name||d.code||d.note);if(!name){toast('Enter a location name');return}if(doors.some(d=>!d.name||!d.code)){toast('Complete or remove each door entry');return}const old=locations.find(x=>x.id===editingId);const item={id:editingId||uid(),name,stationName:$('locationName').dataset.stationName||'',crs:$('locationName').dataset.crs||'',doors,notes:$('locationNotes').value.trim(),favourite:!!old?.favourite,createdAt:old?.createdAt||stamp(),updatedAt:stamp()};if(old)locations=locations.map(x=>x.id===editingId?item:x);else locations.push(item);save();closeModal('editModal');toast(old?'Location updated':'Location added')});
 $('deleteLocation').onclick=()=>{if(!editingId)return;if(!confirm('Delete this location and all its door codes?'))return;locations=locations.filter(x=>x.id!==editingId);save();closeModal('editModal');toast('Location deleted')};
 document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>{
 const k=b.dataset.key;
