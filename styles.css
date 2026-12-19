@@ -61,3 +61,6 @@
 .export-door-choice .export-location{font-weight:800;color:#A50034;margin-bottom:8px}
 .export-door-choice .export-door-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
 .export-door-choice label{display:flex;align-items:center;gap:6px}
+
+/* Export note selectors */
+.export-note-choice{display:flex;align-items:center;gap:8px;font-size:13px;color:#454545;margin:7px 0 7px 8px}.export-note-choice input{accent-color:#A50034;width:17px;height:17px}

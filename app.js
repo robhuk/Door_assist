@@ -92,26 +92,51 @@ function requestDoorExport(kind,locationId=null){
  const host=$('exportDoorChoices');host.innerHTML='';
  targets.forEach(loc=>{
   const heading=document.createElement('div');heading.className='export-location';heading.textContent=loc.name+(loc.crs?` · ${loc.crs}`:'');host.appendChild(heading);
+  if(loc.notes){const noteLabel=document.createElement('label');noteLabel.className='export-note-choice';const noteInput=document.createElement('input');noteInput.type='checkbox';noteInput.checked=true;noteInput.dataset.exportLocationNote=loc.id;noteLabel.append(noteInput,document.createTextNode('Include additional access notes'));host.appendChild(noteLabel)}
   const doors=loc.doors?.length?loc.doors:[{id:'empty',name:'No door entries',code:'',note:''}];
   doors.forEach((door,i)=>{
    const key=doorExportKey(loc,door,i),row=document.createElement('div');row.className='export-door-choice';
    const controls=document.createElement('div');controls.className='export-door-controls';
    const include=document.createElement('label'),inc=document.createElement('input');inc.type='checkbox';inc.checked=true;inc.dataset.exportInclude=key;include.append(inc,document.createTextNode(`Include: ${door.name||`Door ${i+1}`}`));
    const censor=document.createElement('label'),red=document.createElement('input');red.type='checkbox';red.dataset.exportCensor=key;red.disabled=!door.code;censor.append(red,document.createTextNode('Censor code'));
-   controls.append(include,censor);row.appendChild(controls);host.appendChild(row);
+   controls.append(include,censor);
+   if(door.note){const noteLabel=document.createElement('label');noteLabel.className='export-note-choice';const noteInput=document.createElement('input');noteInput.type='checkbox';noteInput.checked=true;noteInput.dataset.exportDoorNote=key;noteLabel.append(noteInput,document.createTextNode('Include door notes'));controls.appendChild(noteLabel)}
+   row.appendChild(controls);host.appendChild(row);
    inc.addEventListener('change',()=>{red.disabled=!inc.checked||!door.code;if(!inc.checked)red.checked=false});
   });
  });
- $('exportSelectionTitle').textContent=kind==='jpeg'?'Choose doors for JPEG':'Choose doors for PDF';
+ $('exportSelectionTitle').textContent=kind==='jpeg'?'Choose doors for JPEG':kind==='pdf'?'Choose doors for PDF':'Copy door details';
  openModal('exportSelectionModal');
+}
+function copySelectedDoorDetails(selected,notes,locationId=null){
+ const targets=locationId?locations.filter(l=>l.id===locationId):locations;const lines=[];
+ targets.forEach(loc=>{
+  lines.push(loc.name+(loc.crs?` · ${loc.crs}`:''));
+  (loc.doors||[]).forEach((door,i)=>{
+   const key=doorExportKey(loc,door,i),choice=selected[key];if(!choice?.include)return;
+   lines.push(`${door.name||`Door ${i+1}`}: ${choice.censor&&door.code?'[CENSORED]':(door.code||'—')}`);
+   if(door.note&&notes.doors[key])lines.push(`  Door notes: ${door.note}`);
+  });
+  if(loc.notes&&notes.locations[loc.id])lines.push(`Additional access notes: ${loc.notes}`);
+  lines.push('');
+ });
+ const text=lines.join('\\n').trim();
+ if(!text){toast('Nothing selected to copy');return}
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Selected door details copied')).catch(()=>{prompt('Copy the selected door details:',text)});
+ else prompt('Copy the selected door details:',text);
 }
 $('confirmDoorExport').onclick=()=>{
  if(!pendingDoorExport)return;
  const selected={};
  document.querySelectorAll('[data-export-include]').forEach(input=>{selected[input.dataset.exportInclude]={include:input.checked,censor:!!document.querySelector(`[data-export-censor="${CSS.escape(input.dataset.exportInclude)}"]`)?.checked}});
  if(!Object.values(selected).some(x=>x.include)){toast('Select at least one door to export');return}
+ const notes={locations:{},doors:{}};
+ document.querySelectorAll('[data-export-location-note]').forEach(input=>notes.locations[input.dataset.exportLocationNote]=input.checked);
+ document.querySelectorAll('[data-export-door-note]').forEach(input=>notes.doors[input.dataset.exportDoorNote]=input.checked);
  const job=pendingDoorExport;pendingDoorExport=null;closeModal('exportSelectionModal');
- if(job.kind==='jpeg')exportLocationJpeg(job.locationId,selected);else exportPdf(selected);
+ if(job.kind==='jpeg')exportLocationJpeg(job.locationId,selected);
+ else if(job.kind==='pdf')exportPdf(selected);
+ else copySelectedDoorDetails(selected,notes,job.locationId);
 };
 
 async function exportLocationJpeg(id,selection={}){
@@ -269,6 +294,7 @@ function downloadPdfHtmlPrint(doc){
  w.document.open();w.document.write(doc.replace('</body>','<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),250));</script></body>'));w.document.close();
 }
 $('exportPdfBtn').onclick=()=>requestDoorExport('pdf');
+$('copyDoorDetailsBtn').onclick=()=>requestDoorExport('clipboard');
 async function backupKey(pin,salt){
  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -357,7 +383,42 @@ $('pinForm').addEventListener('submit',async e=>{
  }
  sessionPin=pin;$('pinGate').classList.add('hidden');$('pinInput').value='';$('pinConfirm').value='';
 });
+$('refreshAppBtn').onclick=async()=>{
+ const button=$('refreshAppBtn');
+ if(!confirm('Refresh XC DoorCode now? Saved locations and door codes will be kept. Any changes not yet saved in an open form may be lost.'))return;
+ button.disabled=true;button.textContent='Checking…';
+ try{
+  if('serviceWorker' in navigator){
+   const reg=await navigator.serviceWorker.getRegistration('./');
+   if(reg){
+    await reg.update();
+    if(reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});return;}
+   }
+  }
+ }catch(err){}
+ window.location.reload();
+};
+$('changePinBtn').onclick=async()=>{
+ const saved=localStorage.getItem(PIN_STORE);
+ if(!saved||!sessionPin){alert('Unlock the app before changing your PIN.');return}
+ let record;try{record=JSON.parse(saved)}catch{}
+ if(!record?.salt||!record?.hash){alert('The saved PIN record is invalid.');return}
+ const current=prompt('Enter your current PIN to confirm this change:');
+ if(current===null)return;
+ if(await pinHash(current,record.salt)!==record.hash){alert('Current PIN is incorrect.');return}
+ const next=prompt('Enter your new PIN (4–8 digits):');
+ if(next===null)return;
+ if(!/^\\d{4,8}$/.test(next)){alert('Your new PIN must contain 4–8 digits.');return}
+ const confirmPin=prompt('Enter your new PIN again to confirm:');
+ if(confirmPin===null)return;
+ if(next!==confirmPin){alert('The new PINs do not match. No changes were made.');return}
+ const salt=pinSalt();
+ localStorage.setItem(PIN_STORE,JSON.stringify({salt,hash:await pinHash(next,salt)}));
+ sessionPin=next;
+ toast('App PIN changed successfully');
+};
 $('lockAppBtn').onclick=()=>{closeModal('settingsModal');sessionPin='';showPinGate()};
+$('quickLockBtn').onclick=()=>{sessionPin='';showPinGate()};
 
 showPinGate();
 render();

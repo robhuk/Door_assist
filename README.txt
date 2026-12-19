@@ -122,3 +122,11 @@ VERSION 24
 Version 25: Station lookup now uses the supplied stations.json directory (2,605 station records with station names and three-letter CRS codes). Lookup works offline and no longer calls an external CRS lookup service.
 
 Version 26: JSON backups are encrypted with AES-256-GCM. The app PIN is used as the passphrase, strengthened with PBKDF2-HMAC-SHA-256 (310,000 iterations) and a fresh random salt; each backup also uses a fresh random 96-bit IV. Import decrypts with the currently unlocked app PIN. Legacy plaintext JSON backups remain importable; newly exported backups are encrypted. A backup encrypted with a previous PIN must be imported while using that same PIN.
+
+Version 27: Added Refresh app to Settings. It checks for an available service-worker update and reloads the app without clearing localStorage, so saved locations and door codes are retained. The confirmation warns that unsaved edits in an open form may be lost.
+
+
+Version 28 update: Added Change PIN in Settings. The current PIN must be verified before a new 4–8 digit PIN can be saved. Saved locations and door codes are unchanged. Future encrypted JSON backups use the new PIN; older encrypted backups still require the PIN used when they were created.
+
+
+Version 29 update: Added a 🔐 quick-lock control in the top bar beside Add, and a Copy to clipboard export in Settings. Clipboard export lets you include/exclude individual doors, censor selected codes, and independently choose whether to include location access notes and door-specific notes.
