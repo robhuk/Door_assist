@@ -46,3 +46,18 @@
 .pin-input{text-align:center;letter-spacing:.35em;font-size:22px}
 .pin-error{color:#A50034!important;font-weight:700;min-height:1.3em}
 .pin-footnote{font-size:12px!important;margin-top:20px}
+
+.updated.updated-age-orange{color:#b66a00;font-weight:700}
+.updated.updated-age-red{color:#c62828;font-weight:800}
+.station-suggestions{border:1px solid #d9dde3;border-radius:10px;background:#fff;max-height:210px;overflow:auto;margin-top:6px}
+.station-suggestions.hidden{display:none}
+.station-suggestions button{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid #edf0f3;background:#fff;color:#25232a}
+.station-suggestions button:last-child{border-bottom:0}
+.station-suggestions strong{color:#A50034;letter-spacing:.06em}
+.fieldhint{font-size:12px;color:#737d8a;margin:-5px 0 14px}
+.export-door-choices{max-height:52vh;overflow:auto;border:1px solid #e0e3e8;border-radius:12px;margin:12px 0}
+.export-door-choice{padding:12px;border-bottom:1px solid #eceff2}
+.export-door-choice:last-child{border-bottom:0}
+.export-door-choice .export-location{font-weight:800;color:#A50034;margin-bottom:8px}
+.export-door-choice .export-door-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
+.export-door-choice label{display:flex;align-items:center;gap:6px}

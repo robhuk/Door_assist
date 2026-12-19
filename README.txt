@@ -97,3 +97,28 @@ VERSION 20
 - Added a device-local 4–8 digit PIN gate, required on each app launch/reload.
 - Settings includes Lock now to require the PIN again during an app session.
 - PIN verifier is stored as a salted SHA-256 hash; existing directory data key is unchanged.
+
+VERSION 21
+- JPEG export header now reads “DOOR CODES FOR” above the location name.
+
+VERSION 22
+- Updated the Location field example to “e.g staff messroom platform 10”.
+
+VERSION 23
+- Last updated labels stay in the default colour for up to 6 months, turn orange after 6 months, and red after 12 months.
+- Added optional rail station lookup to each location. Search by station name or CRS code and save the official three-letter CRS code alongside the descriptive door location.
+- CRS lookup uses the public National Rail API community CRS endpoint while online; a CRS code can also be entered manually when offline.
+- PDF and JPEG exports now open a door selection step. Individual doors can be excluded, or included with the code censored.
+- CRS codes are shown on location cards and included in PDF/JPEG export metadata.
+- Existing local directory storage key remains doorcode_directory_v1.
+
+
+VERSION 24
+- Aligned the DoorCode station lookup with the Staff App station-directory behaviour: one search field accepts station names or CRS codes, and matching stations are presented as selectable results.
+- Selecting a station stores its canonical station name and uppercase three-letter CRS code.
+- Manual offline entry accepts exactly three letters and auto-capitalises the CRS code; arbitrary text is not saved as a CRS code.
+- Existing saved locations and the local storage key are preserved.
+
+Version 25: Station lookup now uses the supplied stations.json directory (2,605 station records with station names and three-letter CRS codes). Lookup works offline and no longer calls an external CRS lookup service.
+
+Version 26: JSON backups are encrypted with AES-256-GCM. The app PIN is used as the passphrase, strengthened with PBKDF2-HMAC-SHA-256 (310,000 iterations) and a fresh random salt; each backup also uses a fresh random 96-bit IV. Import decrypts with the currently unlocked app PIN. Legacy plaintext JSON backups remain importable; newly exported backups are encrypted. A backup encrypted with a previous PIN must be imported while using that same PIN.
