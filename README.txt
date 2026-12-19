@@ -130,3 +130,9 @@ Version 28 update: Added Change PIN in Settings. The current PIN must be verifie
 
 
 Version 29 update: Added a 🔐 quick-lock control in the top bar beside Add, and a Copy to clipboard export in Settings. Clipboard export lets you include/exclude individual doors, censor selected codes, and independently choose whether to include location access notes and door-specific notes.
+
+
+Version 30 update: Clipboard copying now produces a simple tab-separated table with Location, Door, Code, Door notes and Additional access notes columns. The selection screen lets the user choose which individual door codes to copy and tick individual codes for censoring. Removed the duplicate Change PIN row from Settings.
+
+
+Version 31 update: Censored codes in clipboard tables now display exactly six asterisks (******).
