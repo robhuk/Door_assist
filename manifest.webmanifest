@@ -1,5 +1,5 @@
 {
-  "id": "xc-doorcode-pwa-v35",
+  "id": "xc-doorcode-pwa-v37",
   "name": "XC DoorCode \u2013 Access Directory",
   "short_name": "XC DoorCode",
   "description": "CrossCountry-themed offline door access directory",
@@ -11,9 +11,15 @@
   "theme_color": "#A50034",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

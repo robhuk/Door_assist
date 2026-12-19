@@ -148,3 +148,9 @@ Version 34 update: Clipboard copy places each location name first, followed by i
 
 
 Version 35 update: Combined the separate Location and Rail station / CRS lookup inputs into one field. Users can enter any free-text location or search/select a station from the offline station directory; selecting a station stores its official name and CRS code. Existing saved location names and station metadata are retained when edited without changing the field.
+
+
+Version 36 update: Added a dedicated CrossCountry-inspired XC DoorCode home-screen icon in 192px and 512px PNG sizes, plus an Apple touch icon for iOS home-screen installation. Updated the web app manifest to use the new PNG icons.
+
+
+Version 37 update: Replaced the home-screen icon with a DoorCode-only design. Removed the CrossCountry wordmark/logo from the top. All icon assets (192px, 512px and Apple touch icon) are stored directly in the app root folder alongside index.html and manifest.webmanifest.
